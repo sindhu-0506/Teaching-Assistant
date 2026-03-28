@@ -1,0 +1,127 @@
+{% extends 'layout.html' %}
+{% block title %}Analytics{% endblock %}
+
+{% block content %}
+<div class="space-y-8">
+  <!-- Header -->
+  <header>
+    <h2 class="text-4xl font-bold text-olive-900 tracking-tight">Performance Analytics</h2>
+    <p class="text-olive-600 mt-2">Visualize student progress and test effectiveness.</p>
+  </header>
+
+  <!-- Stat Cards -->
+  <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
+    <div class="bg-white p-6 rounded-3xl shadow-sm border border-olive-100">
+      <div class="flex items-center gap-2 text-blue-600 mb-2">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+        <span class="font-bold text-xs uppercase tracking-wider">Students</span>
+      </div>
+      <p class="text-3xl font-bold text-olive-900">{{ total_students }}</p>
+    </div>
+    <div class="bg-white p-6 rounded-3xl shadow-sm border border-olive-100">
+      <div class="flex items-center gap-2 text-emerald-600 mb-2">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"/></svg>
+        <span class="font-bold text-xs uppercase tracking-wider">Tests</span>
+      </div>
+      <p class="text-3xl font-bold text-olive-900">{{ total_tests }}</p>
+    </div>
+    <div class="bg-white p-6 rounded-3xl shadow-sm border border-olive-100">
+      <div class="flex items-center gap-2 text-amber-600 mb-2">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
+        <span class="font-bold text-xs uppercase tracking-wider">Avg Score</span>
+      </div>
+      <p class="text-3xl font-bold text-olive-900">{{ avg_score }}%</p>
+    </div>
+    <div class="bg-white p-6 rounded-3xl shadow-sm border border-olive-100">
+      <div class="flex items-center gap-2 text-purple-600 mb-2">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+        <span class="font-bold text-xs uppercase tracking-wider">Goal</span>
+      </div>
+      <p class="text-3xl font-bold text-olive-900">85%</p>
+    </div>
+  </div>
+
+  <!-- Charts -->
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+    <!-- Bar Chart -->
+    <div class="bg-white p-8 rounded-3xl shadow-sm border border-olive-100">
+      <h3 class="text-xl font-bold text-olive-900 mb-6">Test Performance Overview</h3>
+      {% if test_perf %}
+      <div class="h-72"><canvas id="barChart"></canvas></div>
+      {% else %}
+      <div class="h-72 flex items-center justify-center text-olive-300">
+        <p>No test data yet. Create tests and record grades to see analytics.</p>
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- Pie Chart -->
+    <div class="bg-white p-8 rounded-3xl shadow-sm border border-olive-100">
+      <h3 class="text-xl font-bold text-olive-900 mb-6">Score Distribution</h3>
+      <div class="h-64"><canvas id="pieChart"></canvas></div>
+      <div class="flex justify-center gap-4 flex-wrap mt-4">
+        {% for label, color in [('Excellent', '#556b2f'), ('Good', '#8b4513'), ('Average', '#a36a5a'), ('Below Avg', '#b3bd97')] %}
+        <div class="flex items-center gap-2">
+          <div class="w-3 h-3 rounded-full" style="background:{{ color }}"></div>
+          <span class="text-xs font-medium text-olive-600">{{ label }}</span>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+// Bar Chart
+{% if test_perf %}
+const barCtx = document.getElementById('barChart').getContext('2d');
+new Chart(barCtx, {
+  type: 'bar',
+  data: {
+    labels: {{ test_perf | map(attribute='test_name') | list | tojson }},
+    datasets: [{
+      label: 'Average %',
+      data: {{ test_perf | map(attribute='avg_percent') | list | tojson }},
+      backgroundColor: '#556b2f',
+      borderRadius: 8,
+      borderSkipped: false,
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => ` ${ctx.raw}%` } } },
+    scales: {
+      x: { grid: { display: false }, ticks: { color: '#707d50' } },
+      y: { grid: { color: '#f0f0f0' }, ticks: { color: '#707d50', callback: v => v + '%' }, max: 100 }
+    }
+  }
+});
+{% endif %}
+
+// Pie Chart
+const pieCtx = document.getElementById('pieChart').getContext('2d');
+new Chart(pieCtx, {
+  type: 'doughnut',
+  data: {
+    labels: ['Excellent (90+)', 'Good (75–90)', 'Average (50–75)', 'Below Avg (<50)'],
+    datasets: [{
+      data: [15, 35, 30, 20],
+      backgroundColor: ['#556b2f', '#8b4513', '#a36a5a', '#b3bd97'],
+      borderWidth: 0,
+      hoverOffset: 8
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    cutout: '60%',
+    plugins: {
+      legend: { display: false },
+      tooltip: { callbacks: { label: ctx => ` ${ctx.label}: ${ctx.raw}%` } }
+    }
+  }
+});
+</script>
+{% endblock %}

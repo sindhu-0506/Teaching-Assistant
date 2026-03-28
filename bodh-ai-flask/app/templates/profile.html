@@ -1,0 +1,47 @@
+{% extends 'layout.html' %}
+{% block title %}Profile{% endblock %}
+
+{% block content %}
+<div class="space-y-8">
+  <header>
+    <h2 class="text-4xl font-bold text-olive-900 tracking-tight">Teacher Profile</h2>
+    <p class="text-olive-600 mt-2">Your account information.</p>
+  </header>
+
+  <div class="bg-white p-8 rounded-3xl shadow-sm border border-olive-100 max-w-xl">
+    <!-- Avatar -->
+    <div class="flex items-center gap-6 mb-8 pb-8 border-b border-olive-50">
+      <div class="w-20 h-20 bg-olive-600 rounded-2xl flex items-center justify-center text-white text-3xl font-bold">
+        {{ session.teacher_name[0] | upper }}
+      </div>
+      <div>
+        <p class="text-2xl font-bold text-olive-900">{{ session.teacher_name }}</p>
+        <p class="text-olive-500">{{ session.teacher_subject or 'No subject set' }}</p>
+      </div>
+    </div>
+
+    <div class="space-y-6">
+      <div>
+        <label class="block text-sm font-medium text-olive-500 mb-1">Full Name</label>
+        <p class="text-lg font-semibold text-olive-900">{{ session.teacher_name }}</p>
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-olive-500 mb-1">Email Address</label>
+        <p class="text-lg font-semibold text-olive-900">{{ session.teacher_email }}</p>
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-olive-500 mb-1">Subject</label>
+        <p class="text-lg font-semibold text-olive-900">{{ session.teacher_subject or '—' }}</p>
+      </div>
+    </div>
+
+    <div class="mt-8 pt-6 border-t border-olive-50">
+      <a href="{{ url_for('auth.logout') }}"
+         class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-red-50 text-red-600 font-bold hover:bg-red-100 transition-all">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+        Logout
+      </a>
+    </div>
+  </div>
+</div>
+{% endblock %}

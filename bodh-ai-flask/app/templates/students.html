@@ -1,0 +1,142 @@
+{% extends 'layout.html' %}
+{% block title %}Students{% endblock %}
+
+{% block content %}
+<div class="space-y-8">
+  <!-- Header -->
+  <header class="flex items-center justify-between flex-wrap gap-4">
+    <div>
+      <h2 class="text-4xl font-bold text-olive-900 tracking-tight">Student Management</h2>
+      <p class="text-olive-600 mt-2">Manage your classroom and student records.</p>
+    </div>
+    <button onclick="openModal('add-student-modal')"
+            class="bg-brown-600 hover:bg-brown-700 text-white px-6 py-3 rounded-xl font-bold transition-all shadow-lg flex items-center gap-2">
+      <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"/></svg>
+      Add Student
+    </button>
+  </header>
+
+  <!-- Table card -->
+  <div class="bg-white p-6 rounded-3xl shadow-sm border border-olive-100">
+    <!-- Search -->
+    <div class="relative mb-6">
+      <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 absolute left-4 top-1/2 -translate-y-1/2 text-olive-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+      <input id="search-input" type="text" placeholder="Search students by name or class…"
+             class="w-full pl-12 pr-4 py-3 rounded-2xl border border-olive-100 focus:ring-2 focus:ring-olive-500 outline-none transition-all"
+             oninput="filterStudents()" />
+    </div>
+
+    {% if students %}
+    <div class="overflow-x-auto">
+      <table class="w-full text-left" id="students-table">
+        <thead>
+          <tr class="border-b border-olive-50">
+            <th class="pb-4 font-bold text-olive-600">Name</th>
+            <th class="pb-4 font-bold text-olive-600">Class</th>
+            <th class="pb-4 font-bold text-olive-600 text-right">Actions</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-olive-50" id="students-body">
+          {% for student in students %}
+          <tr class="group hover:bg-olive-50 transition-colors student-row"
+              data-name="{{ student.name | lower }}" data-class="{{ student['class'] | lower }}">
+            <td class="py-4 flex items-center gap-3">
+              <div class="w-10 h-10 bg-olive-100 text-olive-600 rounded-full flex items-center justify-center font-bold shrink-0">
+                {{ student.name[0] | upper }}
+              </div>
+              <span class="font-semibold text-olive-900">{{ student.name }}</span>
+            </td>
+            <td class="py-4 text-olive-600">{{ student['class'] }}</td>
+            <td class="py-4 text-right">
+              <button onclick="deleteStudent({{ student.id }}, this)"
+                      class="p-2 text-red-400 hover:bg-red-50 rounded-lg transition-colors">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-[18px] h-[18px]" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+              </button>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <p id="no-results" class="hidden text-center py-12 text-olive-400">No students match your search.</p>
+    {% else %}
+    <div class="text-center py-16 text-olive-400">
+      <svg xmlns="http://www.w3.org/2000/svg" class="w-16 h-16 mx-auto mb-4 opacity-30" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+      <p class="font-medium">No students yet. Add your first student!</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Add Student Modal -->
+<div id="add-student-modal" class="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4 z-50 hidden">
+  <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl overflow-hidden">
+    <div class="bg-olive-600 p-6 text-white flex items-center justify-between">
+      <h3 class="text-xl font-bold">Add New Student</h3>
+      <button onclick="closeModal('add-student-modal')" class="text-white/80 hover:text-white transition-colors">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="p-8 space-y-4">
+      <div>
+        <label class="block text-sm font-medium text-olive-700 mb-1">Student Name</label>
+        <input id="new-student-name" type="text" placeholder="e.g. Arjun Sharma"
+               class="w-full px-4 py-2 rounded-xl border border-olive-200 focus:ring-2 focus:ring-olive-500 outline-none" />
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-olive-700 mb-1">Class / Grade</label>
+        <input id="new-student-class" type="text" placeholder="e.g. Grade 8A"
+               class="w-full px-4 py-2 rounded-xl border border-olive-200 focus:ring-2 focus:ring-olive-500 outline-none" />
+      </div>
+      <p id="student-error" class="text-red-500 text-sm hidden"></p>
+      <div class="flex gap-4 pt-2">
+        <button onclick="closeModal('add-student-modal')"
+                class="flex-1 px-4 py-3 rounded-xl border border-olive-200 font-bold hover:bg-olive-50 transition-all">
+          Cancel
+        </button>
+        <button onclick="addStudent()"
+                class="flex-1 bg-brown-600 hover:bg-brown-700 text-white font-bold py-3 rounded-xl transition-all shadow-lg">
+          Add Student
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function filterStudents() {
+  const q = document.getElementById('search-input').value.toLowerCase();
+  const rows = document.querySelectorAll('.student-row');
+  let visible = 0;
+  rows.forEach(row => {
+    const match = row.dataset.name.includes(q) || row.dataset.class.includes(q);
+    row.classList.toggle('hidden', !match);
+    if (match) visible++;
+  });
+  document.getElementById('no-results')?.classList.toggle('hidden', visible > 0);
+}
+
+async function addStudent() {
+  const name = document.getElementById('new-student-name').value.trim();
+  const className = document.getElementById('new-student-class').value.trim();
+  const err = document.getElementById('student-error');
+  if (!name || !className) { err.textContent = 'Both fields are required.'; err.classList.remove('hidden'); return; }
+  err.classList.add('hidden');
+  const res = await fetch('/api/students', {
+    method: 'POST',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({name, className})
+  });
+  if (res.ok) { location.reload(); }
+  else { const d = await res.json(); err.textContent = d.error || 'Error adding student.'; err.classList.remove('hidden'); }
+}
+
+async function deleteStudent(id, btn) {
+  if (!confirm('Delete this student?')) return;
+  const res = await fetch(`/api/students/${id}`, {method:'DELETE'});
+  if (res.ok) { btn.closest('tr').remove(); }
+}
+</script>
+{% endblock %}
